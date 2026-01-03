@@ -1,0 +1,195 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&display=swap");
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-size: 13px;
+  background-color: var(--bg-color);
+  color: var(--text-color-primary);
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+code, .font-mono {
+  font-family: "Space Mono", monospace;
+}
+
+input, select, textarea {
+  accent-color: var(--accent-color);
+  font-family: inherit;
+}
+
+/* 玻璃擬態效果 */
+.glass-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+}
+
+:root {
+  --bg-color: #F1F3F9;
+  --accent-color: #3B82F6; /* 改為更明亮的建築藍 (Dodger Blue) */
+  --accent-hover: #2563EB;
+  --border-color: rgba(0, 0, 0, 0.08);
+  --text-color-primary: #1E293B;
+  --text-color-secondary: #64748B;
+  --input-color: rgba(255, 255, 255, 0.8);
+  --panel-bg: rgba(255, 255, 255, 0.7);
+  --box-radius: 16px;
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.dark {
+  --bg-color: #0F172A;
+  --accent-color: #60A5FA; /* 暗色模式下更明亮的藍 */
+  --accent-hover: #93C5FD;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --text-color-primary: #F8FAFC;
+  --text-color-secondary: #94A3B8;
+  --input-color: rgba(30, 41, 59, 0.7);
+  --panel-bg: rgba(15, 23, 42, 0.6);
+  color-scheme: dark;
+}
+
+button, .button {
+  appearance: none;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  border-radius: var(--box-radius);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--input-color);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+button:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+.shadow-up {
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.12);
+}
+
+.dark .shadow-up {
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+}
+
+@keyframes pulse-border {
+  0% { border-color: var(--border-color); }
+  50% { border-color: var(--accent-color); box-shadow: 0 0 15px rgba(96, 165, 250, 0.3); }
+  100% { border-color: var(--border-color); }
+}
+
+.loading-border {
+  animation: pulse-border 2s infinite;
+}
+
+/* 辨識格子交互邏輯 - 滿足用戶「全部顯示藍色格子」的需求 */
+.bbox {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: absolute;
+  pointer-events: none;
+  /* 預設常駐：清晰的藍色邊框 */
+  border: 2px solid var(--accent-color);
+  opacity: 0.8; /* 提高初始透明度，讓分析完後能看清全部格子 */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+/* 標籤預設隱藏 (懸停邏輯) */
+.bbox-label {
+  position: absolute;
+  left: -2px;
+  top: -26px;
+  background: var(--accent-color);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px 6px 6px 0;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 當滑鼠懸停時的高亮增強 */
+.bbox.reveal {
+  opacity: 1 !important;
+  z-index: 50;
+  border-width: 3px;
+  box-shadow: 0 0 30px rgba(96, 165, 250, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+/* 懸停時標籤才彈出 */
+.bbox.reveal .bbox-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 如果用戶關閉 "Hover Labels" 模式，則標籤也全部常駐 */
+.show-all .bbox-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+.show-all .bbox {
+  opacity: 1;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--text-color-secondary);
+}
+
+.nav-link {
+  position: relative;
+  transition: color 0.2s;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--accent-color);
+  transition: width 0.2s;
+}
+.nav-link:hover::after {
+  width: 100%;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  animation: fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
